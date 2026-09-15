@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_API_TARGET_URL || 'http://31.135.213.133:40090/RES/hs',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api-1c/, ''),
+          configure: (proxy) => {
+            proxy.on('proxyRes', (proxyRes) => {
+              delete proxyRes.headers['www-authenticate'];
+            });
+          },
         },
       },
     },

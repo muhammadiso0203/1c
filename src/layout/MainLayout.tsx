@@ -182,24 +182,36 @@ const MainLayout = () => {
                             </span>
                         </div>
 
-                        <div className="group flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-[10px] transition-all duration-300 cursor-pointer">
-                            <div className="w-10 h-10 rounded-xl bg-gray-900 dark:bg-slate-700 flex items-center justify-center text-white">
-                                <User2 size={20} />
-                            </div>
+                        {(() => {
+                            let userObj: { name?: string; statusTitle?: string; statusType?: string } = {};
+                            try {
+                                userObj = JSON.parse(localStorage.getItem("user") || "{}");
+                            } catch {
+                                // ignore
+                            }
+                            const displayName = userObj.name || "Admin";
+                            const displayRole = userObj.statusTitle || userObj.statusType || "Admin";
 
-                            <div className="flex flex-col">
-                                <span className="text-[14px] font-bold text-gray-800 dark:text-white leading-none mb-1">
-                                    Muhammad
-                                </span>
-                                <div className="flex items-center gap-1.5">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                    <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                        Admin
-                                    </span>
+                            return (
+                                <div className="group flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-[10px] transition-all duration-300 cursor-pointer">
+                                    <div className="w-10 h-10 rounded-xl bg-gray-900 dark:bg-slate-700 flex items-center justify-center text-white">
+                                        <User2 size={20} />
+                                    </div>
+
+                                    <div className="flex flex-col">
+                                        <span className="text-[14px] font-bold text-gray-800 dark:text-white leading-none mb-1">
+                                            {displayName}
+                                        </span>
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                                            <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                {displayRole}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-
-                        </div>
+                            );
+                        })()}
                     </div>
 
                     <div className="flex-1">
