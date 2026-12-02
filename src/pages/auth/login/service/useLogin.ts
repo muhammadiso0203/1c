@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
+import api from "@/config/config";
+import { encodeBasicToken } from "@/lib/auth";
 
 export interface UserResponse {
   email: string;
@@ -17,18 +18,18 @@ export interface LoginPayload {
 export const useLogin = () => {
   return useMutation({
     mutationFn: async ({ username, password }: LoginPayload) => {
-      // btoa faqat Latin1 ni qabul qiladi, shuning uchun encodeURIComponent + unescape ishlatamiz
-      const token = btoa(unescape(encodeURIComponent(`${username}:${password}`)));
-      const baseUrl = import.meta.env.VITE_API_BASE_URL || "/api-1c";
+      const token = encodeBasicToken(username, password);
 
-      const response = await axios.post<UserResponse>(
-        `${baseUrl}/dashboard/user`,
+      const response = await api.post<UserResponse>(
+        "/dashboard/user",
         {},
         {
           headers: {
             Authorization: `Basic ${token}`,
             "Content-Type": "application/json",
           },
+          // 401 bu yerda "parol xato" degani — global redirect ishlamasin
+          skipAuthRedirect: true,
         }
       );
 

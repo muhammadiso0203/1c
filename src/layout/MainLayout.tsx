@@ -1,10 +1,15 @@
 import { useState, Suspense, useMemo } from "react";
 import { menuBar } from "../data/menuBar";
-import { Calendar, Moon, Sun, User2, ArrowLeft, ArrowRight } from "lucide-react";
+import { Calendar, Moon, Sun, User2, ArrowLeft, ArrowRight, LogOut } from "lucide-react";
 import GlobalFilter from "../components/GlobalFilter";
 import { DateRangeProvider } from "@/context/DateRangeContext";
+import { useNavigate } from "react-router";
+import { clearAuth, getStoredUser, LOGIN_PATH } from "@/lib/auth";
+import { useQueryClient } from "@tanstack/react-query";
 
 const MainLayout = () => {
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [activeId, setActiveId] = useState(menuBar[0].id);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const selectedItem = menuBar.find(item => item.id === activeId);
@@ -85,6 +90,11 @@ const MainLayout = () => {
             id: "14",
             title: "Складской учет",
             desc: "Управление остатками, приемка, отгрузка и инвентаризация ТМЦ"
+        },
+        {
+            id: "15",
+            title: "Energotreyding — tahliliy dashboard",
+            desc: "Elektr energiyasi savdosi, balans, shartnomalar va bozor ko'rsatkichlari"
         }
     ];
 
@@ -94,6 +104,13 @@ const MainLayout = () => {
     };
 
     const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+
+    const handleLogout = () => {
+        clearAuth();
+        // Keyingi foydalanuvchiga oldingi sessiya ma'lumoti ko'rinmasligi uchun
+        queryClient.clear();
+        navigate(LOGIN_PATH, { replace: true });
+    };
 
     const toggleDark = () => {
         const root = document.documentElement;
@@ -183,12 +200,7 @@ const MainLayout = () => {
                         </div>
 
                         {(() => {
-                            let userObj: { name?: string; statusTitle?: string; statusType?: string } = {};
-                            try {
-                                userObj = JSON.parse(localStorage.getItem("user") || "{}");
-                            } catch {
-                                // ignore
-                            }
+                            const userObj = getStoredUser();
                             const displayName = userObj.name || "Admin";
                             const displayRole = userObj.statusTitle || userObj.statusType || "Admin";
 
@@ -212,6 +224,15 @@ const MainLayout = () => {
                                 </div>
                             );
                         })()}
+
+                        <button
+                            onClick={handleLogout}
+                            title="Выйти из системы"
+                            aria-label="Выйти из системы"
+                            className="flex items-center justify-center w-10 h-10 bg-white/60 dark:bg-slate-800/60 backdrop-blur-md border border-gray-300 dark:border-slate-700 rounded-full text-gray-600 dark:text-gray-300 hover:text-red-500 hover:border-red-300 dark:hover:text-red-400 dark:hover:border-red-500/50 transition-colors cursor-pointer"
+                        >
+                            <LogOut size={18} />
+                        </button>
                     </div>
 
                     <div className="flex-1">

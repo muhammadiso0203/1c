@@ -16,7 +16,9 @@ export default defineConfig(({ mode }) => {
       port: parseInt(env.VITE_PORT || '3000'),
       proxy: {
         '/api-1c': {
-          target: env.VITE_API_TARGET_URL || 'http://31.135.213.133:40090/RES/hs',
+          // API_TARGET_URL — asosiy nom; VITE_API_TARGET_URL eski moslik uchun.
+          // Hech biri yo'q bo'lsa dev server ishga tushmaydi (jim 404 dan ko'ra yaxshi).
+          target: env.API_TARGET_URL || env.VITE_API_TARGET_URL,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api-1c/, ''),
           configure: (proxy) => {

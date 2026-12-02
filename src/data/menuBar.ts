@@ -12,7 +12,8 @@ import {
   FileText,
   Building2,
   Calculator,
-  DollarSign
+  DollarSign,
+  Activity
 } from "lucide-react";
 
 // Lazy loading components to improve performance and prevent lag
@@ -30,6 +31,7 @@ const Mdmc = lazy(() => import("../pages/dashboard/mdmc/Mdmc"));
 const Finans = lazy(() => import("../pages/dashboard/finans/finans"));
 const Polucheniya = lazy(() => import("../pages/dashboard/polucheniya/polucheniya"));
 const Soliq = lazy(() => import("../pages/dashboard/document-soliq/soliq"));
+const Energotreyding = lazy(() => import("../pages/dashboard/energotreyding/energotreyding"));
 
 
 export const menuBar = [
@@ -116,6 +118,12 @@ export const menuBar = [
     name: "Склад",
     icon: Warehouse,
     key: Sklat,
+  },
+  {
+    id: "15",
+    name: "Энерготрейдинг",
+    icon: Activity,
+    key: Energotreyding,
   },
 
 ];

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useLogin } from "./service/useLogin";
 import { toast } from "sonner";
+import { isAuthenticated, setAuth } from "@/lib/auth";
 
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
@@ -24,6 +25,11 @@ const Login = () => {
 
   const { mutate, isPending } = useLogin();
 
+  // Sessiya hali tirik bo'lsa, login sahifasida ushlab turmaymiz
+  useEffect(() => {
+    if (isAuthenticated()) navigate("/main-layout", { replace: true });
+  }, [navigate]);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -36,25 +42,28 @@ const Login = () => {
       { username: username.trim(), password: password },
       {
         onSuccess: ({ user, token }) => {
-          localStorage.setItem("auth_token", token);
-          localStorage.setItem("user", JSON.stringify(user));
+          setAuth(token, user);
 
           toast.success("Muvaffaqiyatli tizimga kirdingiz", {
             description: `Xush kelibsiz, ${user.name || username}!`,
             position: "top-right",
           });
-          navigate("/main-layout");
+          navigate("/main-layout", { replace: true });
         },
-        onError: (error: any) => {
-          const status = error.response?.status;
+        onError: (error: unknown) => {
+          const err = error as {
+            message?: string;
+            response?: { status?: number; data?: { message?: { uz?: string } } };
+          };
+          const status = err.response?.status;
           let errorMsg = "Tizimga kirishda xatolik yuz berdi!";
 
           if (status === 401) {
             errorMsg = "Login yoki parol noto'g'ri!";
-          } else if (error.response?.data?.message?.uz) {
-            errorMsg = error.response.data.message.uz;
-          } else if (error.message) {
-            errorMsg = error.message;
+          } else if (err.response?.data?.message?.uz) {
+            errorMsg = err.response.data.message.uz;
+          } else if (err.message) {
+            errorMsg = err.message;
           }
 
           toast.error("Kirishda xatolik!", {
@@ -165,4 +174,4 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default Login;
